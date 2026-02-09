@@ -1,0 +1,109 @@
+package com.example.alarmclock
+
+import com.example.alarmclock.data.AlarmEntity
+import com.example.alarmclock.data.AlarmTimeCalculator
+import com.example.alarmclock.data.DayOfWeekMask
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+class AlarmTimeCalculatorTest {
+    private val zoneId = ZoneId.of("UTC")
+    private val calculator = AlarmTimeCalculator(zoneId)
+
+    @Test
+    fun oneTimeAlarmSchedulesNextDayIfTimePassed() {
+        val now = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(10, 0),
+            zoneId
+        )
+        val alarm = AlarmEntity(
+            hour = 9,
+            minute = 0,
+            enabled = true,
+            label = "",
+            daysOfWeekMask = 0,
+            repeatIntervalWeeks = 1,
+            startDateEpochDay = null,
+            calendarEventId = null,
+            calendarEventStartUtcMillis = null,
+            createdAtUtcMillis = 0
+        )
+
+        val trigger = calculator.nextTriggerMillis(alarm, now)
+        val expected = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 10),
+            LocalTime.of(9, 0),
+            zoneId
+        ).toInstant().toEpochMilli()
+
+        assertEquals(expected, trigger)
+    }
+
+    @Test
+    fun weeklyAlarmSchedulesNextMatchingDay() {
+        val now = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(6, 0),
+            zoneId
+        )
+        val mask = DayOfWeekMask.toMask(setOf(DayOfWeek.TUESDAY))
+        val alarm = AlarmEntity(
+            hour = 7,
+            minute = 0,
+            enabled = true,
+            label = "",
+            daysOfWeekMask = mask,
+            repeatIntervalWeeks = 1,
+            startDateEpochDay = LocalDate.of(2026, 2, 9).toEpochDay(),
+            calendarEventId = null,
+            calendarEventStartUtcMillis = null,
+            createdAtUtcMillis = 0
+        )
+
+        val trigger = calculator.nextTriggerMillis(alarm, now)
+        val expected = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 10),
+            LocalTime.of(7, 0),
+            zoneId
+        ).toInstant().toEpochMilli()
+
+        assertEquals(expected, trigger)
+    }
+
+    @Test
+    fun everyOtherWeekRespectsAnchorWeek() {
+        val now = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(6, 0),
+            zoneId
+        )
+        val mask = DayOfWeekMask.toMask(setOf(DayOfWeek.MONDAY))
+        val anchor = LocalDate.of(2026, 2, 2).toEpochDay()
+        val alarm = AlarmEntity(
+            hour = 7,
+            minute = 0,
+            enabled = true,
+            label = "",
+            daysOfWeekMask = mask,
+            repeatIntervalWeeks = 2,
+            startDateEpochDay = anchor,
+            calendarEventId = null,
+            calendarEventStartUtcMillis = null,
+            createdAtUtcMillis = 0
+        )
+
+        val trigger = calculator.nextTriggerMillis(alarm, now)
+        assertNotNull(trigger)
+        val expectedDate = LocalDate.of(2026, 2, 16)
+        val expected = ZonedDateTime.of(expectedDate, LocalTime.of(7, 0), zoneId)
+            .toInstant().toEpochMilli()
+        assertEquals(expected, trigger)
+    }
+}

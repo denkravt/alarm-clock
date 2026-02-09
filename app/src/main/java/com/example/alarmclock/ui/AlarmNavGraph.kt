@@ -1,0 +1,48 @@
+package com.example.alarmclock.ui
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.alarmclock.AppContainer
+
+@Composable
+fun AlarmNavGraph(container: AppContainer) {
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = "alarms") {
+        composable("alarms") {
+            val viewModel: AlarmListViewModel = viewModel(factory = AlarmListViewModel.Factory(container))
+            AlarmListScreen(
+                viewModel = viewModel,
+                onAddAlarm = { navController.navigate("edit/0") },
+                onEditAlarm = { alarmId -> navController.navigate("edit/$alarmId") },
+                onAddCalendarAlarm = { navController.navigate("calendar") }
+            )
+        }
+        composable(
+            route = "edit/{alarmId}",
+            arguments = listOf(navArgument("alarmId") { type = NavType.LongType })
+        ) { entry ->
+            val alarmId = entry.arguments?.getLong("alarmId") ?: 0L
+            val viewModel: AlarmEditViewModel = viewModel(
+                factory = AlarmEditViewModel.Factory(container, alarmId)
+            )
+            AlarmEditScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable("calendar") {
+            val viewModel: CalendarEventPickerViewModel =
+                viewModel(factory = CalendarEventPickerViewModel.Factory(container))
+            CalendarEventPickerScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+    }
+}
