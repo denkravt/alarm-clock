@@ -25,6 +25,8 @@ data class AlarmEditorState(
     val enabled: Boolean = true,
     val createdAtUtcMillis: Long = 0,
     val startDateEpochDay: Long? = null,
+    val calendarEventId: Long? = null,
+    val calendarEventStartUtcMillis: Long? = null,
 )
 
 class AlarmEditViewModel(
@@ -32,6 +34,9 @@ class AlarmEditViewModel(
     private val repository: AlarmRepository,
     private val scheduler: AlarmScheduler,
     private val timeProvider: TimeProvider,
+    private val calendarEventId: Long?,
+    private val calendarEventStartUtcMillis: Long?,
+    private val calendarEventTitle: String,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AlarmEditorState())
     val state: StateFlow<AlarmEditorState> = _state.asStateFlow()
@@ -49,10 +54,23 @@ class AlarmEditViewModel(
                         everyOtherWeek = alarm.repeatIntervalWeeks == 2,
                         enabled = alarm.enabled,
                         createdAtUtcMillis = alarm.createdAtUtcMillis,
-                        startDateEpochDay = alarm.startDateEpochDay
+                        startDateEpochDay = alarm.startDateEpochDay,
+                        calendarEventId = alarm.calendarEventId,
+                        calendarEventStartUtcMillis = alarm.calendarEventStartUtcMillis
                     )
                 }
             }
+        } else if (calendarEventStartUtcMillis != null) {
+            val localDateTime = java.time.Instant.ofEpochMilli(calendarEventStartUtcMillis)
+                .atZone(java.time.ZoneId.systemDefault())
+            _state.value = _state.value.copy(
+                hour = localDateTime.hour,
+                minute = localDateTime.minute,
+                label = calendarEventTitle.ifBlank { "Calendar event" },
+                startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
+                calendarEventId = calendarEventId,
+                calendarEventStartUtcMillis = calendarEventStartUtcMillis
+            )
         }
     }
 
@@ -89,7 +107,7 @@ class AlarmEditViewModel(
             val daysMask = DayOfWeekMask.toMask(current.selectedDays)
             val repeatInterval = if (daysMask == 0) 1 else if (current.everyOtherWeek) 2 else 1
             val startDateEpochDay = if (daysMask == 0) {
-                null
+                current.startDateEpochDay
             } else if (current.startDateEpochDay != null) {
                 current.startDateEpochDay
             } else if (current.everyOtherWeek) {
@@ -113,8 +131,8 @@ class AlarmEditViewModel(
                 daysOfWeekMask = daysMask,
                 repeatIntervalWeeks = repeatInterval,
                 startDateEpochDay = startDateEpochDay,
-                calendarEventId = null,
-                calendarEventStartUtcMillis = null,
+                calendarEventId = current.calendarEventId,
+                calendarEventStartUtcMillis = current.calendarEventStartUtcMillis,
                 createdAtUtcMillis = createdAt
             )
 
@@ -147,6 +165,9 @@ class AlarmEditViewModel(
     class Factory(
         private val container: AppContainer,
         private val alarmId: Long,
+        private val calendarEventId: Long? = null,
+        private val calendarEventStartUtcMillis: Long? = null,
+        private val calendarEventTitle: String = "",
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -154,7 +175,10 @@ class AlarmEditViewModel(
                 alarmId = alarmId,
                 repository = container.alarmRepository,
                 scheduler = container.alarmScheduler,
-                timeProvider = container.timeProvider
+                timeProvider = container.timeProvider,
+                calendarEventId = calendarEventId,
+                calendarEventStartUtcMillis = calendarEventStartUtcMillis,
+                calendarEventTitle = calendarEventTitle
             ) as T
         }
     }

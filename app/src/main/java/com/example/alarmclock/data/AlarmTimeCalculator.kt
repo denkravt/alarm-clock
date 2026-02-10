@@ -13,18 +13,22 @@ class AlarmTimeCalculator(private val zoneId: ZoneId = ZoneId.systemDefault()) {
 
         val adjustedNow = now.withZoneSameInstant(zoneId)
         val calendarStart = alarm.calendarEventStartUtcMillis
-        if (calendarStart != null) {
+        if (calendarStart != null && alarm.startDateEpochDay == null) {
             return if (calendarStart > adjustedNow.toInstant().toEpochMilli()) calendarStart else null
         }
 
         val time = LocalTime.of(alarm.hour, alarm.minute)
         val mask = alarm.daysOfWeekMask
         if (mask == 0) {
-            var candidate = adjustedNow.toLocalDate().atTime(time).atZone(zoneId)
-            if (!candidate.isAfter(adjustedNow)) {
-                candidate = candidate.plusDays(1)
+            val fixedDate = alarm.startDateEpochDay?.let { LocalDate.ofEpochDay(it) }
+            var candidate = (fixedDate ?: adjustedNow.toLocalDate()).atTime(time).atZone(zoneId)
+            if (fixedDate == null) {
+                if (!candidate.isAfter(adjustedNow)) {
+                    candidate = candidate.plusDays(1)
+                }
+                return candidate.toInstant().toEpochMilli()
             }
-            return candidate.toInstant().toEpochMilli()
+            return if (!candidate.isBefore(adjustedNow)) candidate.toInstant().toEpochMilli() else null
         }
 
         val intervalWeeks = alarm.repeatIntervalWeeks.coerceAtLeast(1)

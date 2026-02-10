@@ -174,7 +174,11 @@ private fun AlarmListItem(
 ) {
     val context = LocalContext.current
     val timeText = AlarmUiFormatter.formatTime(context, alarm.hour, alarm.minute)
-    val daysText = AlarmUiFormatter.formatDays(alarm.daysOfWeekMask, alarm.repeatIntervalWeeks == 2)
+    val daysText = AlarmUiFormatter.formatDays(
+        alarm.daysOfWeekMask,
+        alarm.repeatIntervalWeeks == 2,
+        alarm.startDateEpochDay
+    )
     ListItem(
         headlineContent = {
             Text(text = timeText, style = MaterialTheme.typography.displayLarge)

@@ -42,6 +42,7 @@ import java.util.Locale
 fun CalendarEventPickerScreen(
     viewModel: CalendarEventPickerViewModel,
     onBack: () -> Unit,
+    onEditEvent: (CalendarEvent) -> Unit,
 ) {
     val events by viewModel.events.collectAsState()
     val loading by viewModel.loading.collectAsState()
@@ -95,7 +96,7 @@ fun CalendarEventPickerScreen(
                 LazyColumn(contentPadding = PaddingValues(16.dp)) {
                     items(events) { event ->
                         CalendarEventRow(event = event, onSelect = {
-                            viewModel.createAlarmForEvent(event, onBack)
+                            onEditEvent(event)
                         })
                     }
                 }
@@ -106,10 +107,12 @@ fun CalendarEventPickerScreen(
 
 @Composable
 private fun CalendarEventRow(event: CalendarEvent, onSelect: () -> Unit) {
-    val formatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
+    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+    val timeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
     val start = Instant.ofEpochMilli(event.startUtcMillis)
         .atZone(ZoneId.systemDefault())
-    val subtitle = "${event.calendarName} • ${start.format(formatter)}"
+    val timeText = if (event.allDay) "All day" else start.format(timeFormatter)
+    val subtitle = "${event.calendarName} • ${start.format(dateFormatter)} • $timeText"
 
     Card(
         modifier = Modifier
