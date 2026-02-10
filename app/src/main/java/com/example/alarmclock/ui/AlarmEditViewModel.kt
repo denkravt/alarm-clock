@@ -27,6 +27,7 @@ data class AlarmEditorState(
     val startDateEpochDay: Long? = null,
     val calendarEventId: Long? = null,
     val calendarEventStartUtcMillis: Long? = null,
+    val toneUri: String? = null,
 )
 
 class AlarmEditViewModel(
@@ -56,7 +57,8 @@ class AlarmEditViewModel(
                         createdAtUtcMillis = alarm.createdAtUtcMillis,
                         startDateEpochDay = alarm.startDateEpochDay,
                         calendarEventId = alarm.calendarEventId,
-                        calendarEventStartUtcMillis = alarm.calendarEventStartUtcMillis
+                        calendarEventStartUtcMillis = alarm.calendarEventStartUtcMillis,
+                        toneUri = alarm.toneUri
                     )
                 }
             }
@@ -69,7 +71,8 @@ class AlarmEditViewModel(
                 label = calendarEventTitle.ifBlank { "Calendar event" },
                 startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
                 calendarEventId = calendarEventId,
-                calendarEventStartUtcMillis = calendarEventStartUtcMillis
+                calendarEventStartUtcMillis = calendarEventStartUtcMillis,
+                toneUri = null
             )
         }
     }
@@ -98,6 +101,10 @@ class AlarmEditViewModel(
 
     fun updateStartDate(epochDay: Long?) {
         _state.value = _state.value.copy(startDateEpochDay = epochDay)
+    }
+
+    fun updateTone(toneUri: String?) {
+        _state.value = _state.value.copy(toneUri = toneUri)
     }
 
     fun save(onSaved: () -> Unit) {
@@ -133,6 +140,7 @@ class AlarmEditViewModel(
                 startDateEpochDay = startDateEpochDay,
                 calendarEventId = current.calendarEventId,
                 calendarEventStartUtcMillis = current.calendarEventStartUtcMillis,
+                toneUri = current.toneUri,
                 createdAtUtcMillis = createdAt
             )
 

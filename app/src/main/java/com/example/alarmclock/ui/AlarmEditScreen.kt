@@ -1,5 +1,11 @@
 package com.example.alarmclock.ui
 
+import android.app.Activity
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +66,22 @@ fun AlarmEditScreen(
     var showDatePicker by remember { mutableStateOf(false) }
 
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
+    val toneTitle = remember(state.toneUri) {
+        val uri = state.toneUri?.let(Uri::parse)
+        if (uri == null) {
+            "Default"
+        } else {
+            RingtoneManager.getRingtone(context, uri)?.getTitle(context) ?: "Default"
+        }
+    }
+    val tonePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            viewModel.updateTone(uri?.toString())
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -91,6 +113,32 @@ fun AlarmEditScreen(
                 label = { Text(text = "Label") },
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(text = "Alarm tone")
+                    Text(text = toneTitle, style = MaterialTheme.typography.bodySmall)
+                }
+                Button(onClick = {
+                    val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    val existingUri = state.toneUri?.let(Uri::parse) ?: defaultUri
+                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, defaultUri)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existingUri)
+                    }
+                    tonePickerLauncher.launch(intent)
+                }) {
+                    Text(text = "Change")
+                }
+            }
 
             val startDateEpochDay = state.startDateEpochDay
             if (state.selectedDays.isEmpty() && startDateEpochDay != null) {

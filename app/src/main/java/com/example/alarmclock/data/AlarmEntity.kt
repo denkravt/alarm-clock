@@ -15,5 +15,6 @@ data class AlarmEntity(
     val startDateEpochDay: Long?,
     val calendarEventId: Long?,
     val calendarEventStartUtcMillis: Long?,
+    val toneUri: String?,
     val createdAtUtcMillis: Long,
 )
