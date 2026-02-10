@@ -106,4 +106,32 @@ class AlarmTimeCalculatorTest {
             .toInstant().toEpochMilli()
         assertEquals(expected, trigger)
     }
+
+    @Test
+    fun startDateSkipsEarlierOccurrences() {
+        val now = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(6, 0),
+            zoneId
+        )
+        val mask = DayOfWeekMask.toMask(setOf(DayOfWeek.MONDAY))
+        val startDate = LocalDate.of(2026, 2, 16)
+        val alarm = AlarmEntity(
+            hour = 7,
+            minute = 0,
+            enabled = true,
+            label = "",
+            daysOfWeekMask = mask,
+            repeatIntervalWeeks = 1,
+            startDateEpochDay = startDate.toEpochDay(),
+            calendarEventId = null,
+            calendarEventStartUtcMillis = null,
+            createdAtUtcMillis = 0
+        )
+
+        val trigger = calculator.nextTriggerMillis(alarm, now)
+        val expected = ZonedDateTime.of(startDate, LocalTime.of(7, 0), zoneId)
+            .toInstant().toEpochMilli()
+        assertEquals(expected, trigger)
+    }
 }
