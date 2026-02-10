@@ -18,13 +18,14 @@ class AlarmRingingService : Service() {
             ACTION_START -> {
                 val alarmId = intent.getLongExtra(EXTRA_ALARM_ID, -1)
                 val label = intent.getStringExtra(EXTRA_LABEL).orEmpty()
+                val toneUri = intent.getStringExtra(EXTRA_TONE_URI)
                 if (alarmId <= 0) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
                 val notification = AlarmNotification.buildNotification(this, alarmId, label)
                 startForeground(alarmId.toInt(), notification)
-                soundPlayer.start()
+                soundPlayer.start(toneUri)
                 Logger.d("AlarmRingingService", "Started ringing for alarm $alarmId")
             }
             ACTION_DISMISS -> {
@@ -47,12 +48,14 @@ class AlarmRingingService : Service() {
         const val ACTION_DISMISS = "com.example.alarmclock.ACTION_DISMISS"
         const val EXTRA_ALARM_ID = "extra_alarm_id"
         const val EXTRA_LABEL = "extra_label"
+        const val EXTRA_TONE_URI = "extra_tone_uri"
 
         fun start(context: Context, alarm: AlarmEntity) {
             val intent = Intent(context, AlarmRingingService::class.java)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_ALARM_ID, alarm.id)
                 .putExtra(EXTRA_LABEL, alarm.label)
+                .putExtra(EXTRA_TONE_URI, alarm.toneUri)
             ContextCompat.startForegroundService(context, intent)
         }
 

@@ -56,6 +56,7 @@ class CalendarEventPickerViewModel(
                 startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
                 calendarEventId = event.id,
                 calendarEventStartUtcMillis = event.startUtcMillis,
+                toneUri = null,
                 createdAtUtcMillis = now.toInstant().toEpochMilli()
             )
             val alarmId = repository.upsert(alarm)

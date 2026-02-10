@@ -33,6 +33,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = null,
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
@@ -64,6 +65,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
@@ -96,6 +98,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = 99,
             calendarEventStartUtcMillis = calendarStart,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
@@ -123,6 +126,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = LocalDate.of(2026, 2, 9).toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
@@ -155,6 +159,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = anchor,
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
@@ -185,6 +190,7 @@ class AlarmTimeCalculatorTest {
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
+            toneUri = null,
             createdAtUtcMillis = 0
         )
 
