@@ -78,6 +78,10 @@ class AlarmEditViewModel(
         _state.value = _state.value.copy(everyOtherWeek = enabled)
     }
 
+    fun updateStartDate(epochDay: Long?) {
+        _state.value = _state.value.copy(startDateEpochDay = epochDay)
+    }
+
     fun save(onSaved: () -> Unit) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val current = _state.value
@@ -86,8 +90,10 @@ class AlarmEditViewModel(
             val repeatInterval = if (daysMask == 0) 1 else if (current.everyOtherWeek) 2 else 1
             val startDateEpochDay = if (daysMask == 0) {
                 null
+            } else if (current.startDateEpochDay != null) {
+                current.startDateEpochDay
             } else if (current.everyOtherWeek) {
-                current.startDateEpochDay ?: now.toLocalDate().toEpochDay()
+                now.toLocalDate().toEpochDay()
             } else {
                 null
             }

@@ -28,12 +28,14 @@ class AlarmTimeCalculator(private val zoneId: ZoneId = ZoneId.systemDefault()) {
         }
 
         val intervalWeeks = alarm.repeatIntervalWeeks.coerceAtLeast(1)
-        val anchorDate = alarm.startDateEpochDay?.let { LocalDate.ofEpochDay(it) } ?: adjustedNow.toLocalDate()
+        val startDateLimit = alarm.startDateEpochDay?.let { LocalDate.ofEpochDay(it) }
+        val anchorDate = startDateLimit ?: adjustedNow.toLocalDate()
         val weekAnchor = anchorDate.with(DayOfWeek.MONDAY)
-        val startDate = adjustedNow.toLocalDate()
+        val searchStartDate = adjustedNow.toLocalDate()
 
         for (offset in 0..365) {
-            val candidateDate = startDate.plusDays(offset.toLong())
+            val candidateDate = searchStartDate.plusDays(offset.toLong())
+            if (startDateLimit != null && candidateDate.isBefore(startDateLimit)) continue
             if (!DayOfWeekMask.isEnabled(mask, candidateDate.dayOfWeek)) continue
 
             val weekStart = candidateDate.with(DayOfWeek.MONDAY)

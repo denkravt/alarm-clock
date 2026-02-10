@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -20,9 +22,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,6 +40,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import com.example.alarmclock.data.DayOfWeekMask
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -48,6 +57,7 @@ fun AlarmEditScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var showPicker by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
 
@@ -107,6 +117,27 @@ fun AlarmEditScreen(
                 )
             }
 
+            if (state.selectedDays.isNotEmpty()) {
+                val startDateLabel = state.startDateEpochDay?.let { epochDay ->
+                    LocalDate.ofEpochDay(epochDay)
+                        .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+                } ?: "Not set"
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(text = "Start date")
+                        Text(text = startDateLabel, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Button(onClick = { showDatePicker = true }) {
+                        Text(text = "Select date")
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
@@ -153,6 +184,47 @@ fun AlarmEditScreen(
                 TimePicker(state = timePickerState)
             }
         )
+    }
+
+    if (showDatePicker) {
+        val zoneId = ZoneId.systemDefault()
+        val initialDateMillis = state.startDateEpochDay?.let { epochDay ->
+            LocalDate.ofEpochDay(epochDay).atStartOfDay(zoneId).toInstant().toEpochMilli()
+        }
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialDateMillis)
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.startDateEpochDay != null) {
+                        TextButton(onClick = {
+                            viewModel.updateStartDate(null)
+                            showDatePicker = false
+                        }) {
+                            Text(text = "Clear")
+                        }
+                    }
+                    TextButton(onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val selectedDate = Instant.ofEpochMilli(millis)
+                                .atZone(zoneId)
+                                .toLocalDate()
+                            viewModel.updateStartDate(selectedDate.toEpochDay())
+                        }
+                        showDatePicker = false
+                    }) {
+                        Text(text = "OK")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(text = "Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 }
 
