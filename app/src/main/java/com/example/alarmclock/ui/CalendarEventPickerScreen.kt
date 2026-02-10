@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -114,16 +113,15 @@ private fun CalendarEventRow(event: CalendarEvent, onSelect: () -> Unit) {
     val timeText = if (event.allDay) "All day" else start.format(timeFormatter)
     val subtitle = "${event.calendarName} • ${start.format(dateFormatter)} • $timeText"
 
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp)
             .clickable { onSelect() }
+            .padding(16.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = event.title.ifBlank { "Untitled event" }, style = MaterialTheme.typography.titleLarge)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyLarge)
-        }
+        Text(text = event.title.ifBlank { "Untitled event" }, style = MaterialTheme.typography.titleLarge)
+        Text(text = subtitle, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
