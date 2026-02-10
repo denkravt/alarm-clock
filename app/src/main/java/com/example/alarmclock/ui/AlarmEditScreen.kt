@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -47,10 +46,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.ui.graphics.Color
 import com.example.alarmclock.data.DayOfWeekMask
+import com.example.alarmclock.data.RepeatIntervalUnit
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
@@ -164,20 +164,25 @@ fun AlarmEditScreen(
                 onToggle = viewModel::toggleDay
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(text = "Every other week")
-                    Text(text = "Only when days are selected", style = MaterialTheme.typography.bodySmall)
+            if (state.selectedDays.isEmpty()) {
+                RepeatIntervalSelector(
+                    selectedUnit = state.repeatIntervalUnit,
+                    onSelect = viewModel::setRepeatIntervalUnit
+                )
+                if (state.repeatIntervalUnit != RepeatIntervalUnit.NONE) {
+                    RepeatIntervalStepper(
+                        value = state.repeatIntervalValue,
+                        unitLabel = if (state.repeatIntervalUnit == RepeatIntervalUnit.MINUTES) "minutes" else "hours",
+                        onDecrease = viewModel::decrementRepeatIntervalValue,
+                        onIncrease = viewModel::incrementRepeatIntervalValue
+                    )
                 }
-                Switch(
-                    checked = state.everyOtherWeek,
-                    onCheckedChange = viewModel::setEveryOtherWeek,
-                    enabled = state.selectedDays.isNotEmpty()
+            } else {
+                RepeatIntervalStepper(
+                    value = state.repeatIntervalValue,
+                    unitLabel = "weeks",
+                    onDecrease = viewModel::decrementRepeatIntervalValue,
+                    onIncrease = viewModel::incrementRepeatIntervalValue
                 )
             }
 
@@ -251,7 +256,7 @@ fun AlarmEditScreen(
     }
 
     if (showDatePicker) {
-        val zoneId = ZoneId.systemDefault()
+        val zoneId = ZoneOffset.UTC
         val initialDateMillis = state.startDateEpochDay?.let { epochDay ->
             LocalDate.ofEpochDay(epochDay).atStartOfDay(zoneId).toInstant().toEpochMilli()
         }
@@ -308,6 +313,59 @@ private fun DayOfWeekSelector(
                 onClick = { onToggle(day) },
                 label = { Text(text = label) }
             )
+        }
+    }
+}
+
+@Composable
+private fun RepeatIntervalSelector(
+    selectedUnit: String,
+    onSelect: (String) -> Unit,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 12.dp)
+    ) {
+        items(
+            listOf(
+                "No repeat" to RepeatIntervalUnit.NONE,
+                "Minutes" to RepeatIntervalUnit.MINUTES,
+                "Hours" to RepeatIntervalUnit.HOURS
+            )
+        ) { (label, unit) ->
+            FilterChip(
+                selected = selectedUnit == unit,
+                onClick = { onSelect(unit) },
+                label = { Text(text = label) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RepeatIntervalStepper(
+    value: Int,
+    unitLabel: String,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            Text(text = "Repeat every")
+            Text(text = "$value $unitLabel", style = MaterialTheme.typography.bodySmall)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onDecrease, enabled = value > 1) {
+                Text(text = "-")
+            }
+            TextButton(onClick = onIncrease) {
+                Text(text = "+")
+            }
         }
     }
 }

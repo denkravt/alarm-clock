@@ -12,6 +12,7 @@ data class AlarmEntity(
     val label: String,
     val daysOfWeekMask: Int,
     val repeatIntervalWeeks: Int,
+    val repeatIntervalUnit: String,
     val startDateEpochDay: Long?,
     val calendarEventId: Long?,
     val calendarEventStartUtcMillis: Long?,

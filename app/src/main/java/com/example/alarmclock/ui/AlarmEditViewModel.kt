@@ -8,6 +8,7 @@ import com.example.alarmclock.alarm.AlarmScheduler
 import com.example.alarmclock.data.AlarmEntity
 import com.example.alarmclock.data.AlarmRepository
 import com.example.alarmclock.data.DayOfWeekMask
+import com.example.alarmclock.data.RepeatIntervalUnit
 import com.example.alarmclock.data.TimeProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +22,8 @@ data class AlarmEditorState(
     val minute: Int = 0,
     val label: String = "",
     val selectedDays: Set<DayOfWeek> = emptySet(),
-    val everyOtherWeek: Boolean = false,
+    val repeatIntervalValue: Int = 1,
+    val repeatIntervalUnit: String = RepeatIntervalUnit.NONE,
     val enabled: Boolean = true,
     val createdAtUtcMillis: Long = 0,
     val startDateEpochDay: Long? = null,
@@ -52,7 +54,12 @@ class AlarmEditViewModel(
                         minute = alarm.minute,
                         label = alarm.label,
                         selectedDays = DayOfWeekMask.toSet(alarm.daysOfWeekMask),
-                        everyOtherWeek = alarm.repeatIntervalWeeks == 2,
+                        repeatIntervalValue = alarm.repeatIntervalWeeks.coerceAtLeast(1),
+                        repeatIntervalUnit = if (alarm.daysOfWeekMask == 0) {
+                            if (alarm.repeatIntervalUnit.isBlank()) RepeatIntervalUnit.NONE else alarm.repeatIntervalUnit
+                        } else {
+                            RepeatIntervalUnit.WEEKS
+                        },
                         enabled = alarm.enabled,
                         createdAtUtcMillis = alarm.createdAtUtcMillis,
                         startDateEpochDay = alarm.startDateEpochDay,
@@ -72,7 +79,9 @@ class AlarmEditViewModel(
                 startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
                 calendarEventId = calendarEventId,
                 calendarEventStartUtcMillis = calendarEventStartUtcMillis,
-                toneUri = null
+                toneUri = null,
+                repeatIntervalUnit = RepeatIntervalUnit.NONE,
+                repeatIntervalValue = 1
             )
         }
     }
@@ -95,8 +104,20 @@ class AlarmEditViewModel(
         _state.value = _state.value.copy(selectedDays = current)
     }
 
-    fun setEveryOtherWeek(enabled: Boolean) {
-        _state.value = _state.value.copy(everyOtherWeek = enabled)
+    fun setRepeatIntervalUnit(unit: String) {
+        _state.value = _state.value.copy(repeatIntervalUnit = unit)
+    }
+
+    fun incrementRepeatIntervalValue() {
+        val current = _state.value.repeatIntervalValue
+        _state.value = _state.value.copy(repeatIntervalValue = current + 1)
+    }
+
+    fun decrementRepeatIntervalValue() {
+        val current = _state.value.repeatIntervalValue
+        if (current > 1) {
+            _state.value = _state.value.copy(repeatIntervalValue = current - 1)
+        }
     }
 
     fun updateStartDate(epochDay: Long?) {
@@ -112,12 +133,13 @@ class AlarmEditViewModel(
             val current = _state.value
             val now = timeProvider.now()
             val daysMask = DayOfWeekMask.toMask(current.selectedDays)
-            val repeatInterval = if (daysMask == 0) 1 else if (current.everyOtherWeek) 2 else 1
+            val repeatIntervalUnit = if (daysMask == 0) current.repeatIntervalUnit else RepeatIntervalUnit.WEEKS
+            val repeatInterval = current.repeatIntervalValue.coerceAtLeast(1)
             val startDateEpochDay = if (daysMask == 0) {
                 current.startDateEpochDay
             } else if (current.startDateEpochDay != null) {
                 current.startDateEpochDay
-            } else if (current.everyOtherWeek) {
+            } else if (repeatInterval > 1) {
                 now.toLocalDate().toEpochDay()
             } else {
                 null
@@ -137,6 +159,7 @@ class AlarmEditViewModel(
                 label = current.label,
                 daysOfWeekMask = daysMask,
                 repeatIntervalWeeks = repeatInterval,
+                repeatIntervalUnit = repeatIntervalUnit,
                 startDateEpochDay = startDateEpochDay,
                 calendarEventId = current.calendarEventId,
                 calendarEventStartUtcMillis = current.calendarEventStartUtcMillis,

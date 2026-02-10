@@ -3,6 +3,7 @@ package com.example.alarmclock.ui
 import android.content.Context
 import android.text.format.DateFormat
 import com.example.alarmclock.data.DayOfWeekMask
+import com.example.alarmclock.data.RepeatIntervalUnit
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -19,13 +20,22 @@ object AlarmUiFormatter {
         return time.format(DateTimeFormatter.ofPattern(pattern))
     }
 
-    fun formatDays(mask: Int, everyOtherWeek: Boolean, startDateEpochDay: Long? = null): String {
+    fun formatDays(
+        mask: Int,
+        repeatIntervalUnit: String,
+        repeatIntervalValue: Int,
+        startDateEpochDay: Long? = null
+    ): String {
         if (mask == 0) {
             val dateLabel = startDateEpochDay?.let {
                 LocalDate.ofEpochDay(it)
                     .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
             }
-            return if (dateLabel == null) "One-time" else "One-time • $dateLabel"
+            return when (repeatIntervalUnit) {
+                RepeatIntervalUnit.MINUTES -> "Every ${repeatIntervalValue} ${pluralize(repeatIntervalValue, "minute")}"
+                RepeatIntervalUnit.HOURS -> "Every ${repeatIntervalValue} ${pluralize(repeatIntervalValue, "hour")}"
+                else -> if (dateLabel == null) "One-time" else "One-time • $dateLabel"
+            }
         }
 
         val days = DayOfWeekMask.toSet(mask).sortedBy { it.value }
@@ -36,10 +46,14 @@ object AlarmUiFormatter {
             days.joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
         }
 
-        return if (everyOtherWeek) {
-            "Every other week • $base"
+        return if (repeatIntervalUnit == RepeatIntervalUnit.WEEKS && repeatIntervalValue > 1) {
+            "Every $repeatIntervalValue ${pluralize(repeatIntervalValue, "week")} • $base"
         } else {
             base
         }
+    }
+
+    private fun pluralize(value: Int, singular: String): String {
+        return if (value == 1) singular else "${singular}s"
     }
 }

@@ -3,6 +3,7 @@ package com.example.alarmclock
 import com.example.alarmclock.data.AlarmEntity
 import com.example.alarmclock.data.AlarmTimeCalculator
 import com.example.alarmclock.data.DayOfWeekMask
+import com.example.alarmclock.data.RepeatIntervalUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -30,6 +31,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = 0,
             repeatIntervalWeeks = 1,
+            repeatIntervalUnit = RepeatIntervalUnit.NONE,
             startDateEpochDay = null,
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
@@ -62,6 +64,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = 0,
             repeatIntervalWeeks = 1,
+            repeatIntervalUnit = RepeatIntervalUnit.NONE,
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
@@ -95,6 +98,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = 0,
             repeatIntervalWeeks = 1,
+            repeatIntervalUnit = RepeatIntervalUnit.NONE,
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = 99,
             calendarEventStartUtcMillis = calendarStart,
@@ -123,6 +127,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = mask,
             repeatIntervalWeeks = 1,
+            repeatIntervalUnit = RepeatIntervalUnit.WEEKS,
             startDateEpochDay = LocalDate.of(2026, 2, 9).toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
@@ -156,6 +161,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = mask,
             repeatIntervalWeeks = 2,
+            repeatIntervalUnit = RepeatIntervalUnit.WEEKS,
             startDateEpochDay = anchor,
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
@@ -187,6 +193,7 @@ class AlarmTimeCalculatorTest {
             label = "",
             daysOfWeekMask = mask,
             repeatIntervalWeeks = 1,
+            repeatIntervalUnit = RepeatIntervalUnit.WEEKS,
             startDateEpochDay = startDate.toEpochDay(),
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
@@ -197,6 +204,37 @@ class AlarmTimeCalculatorTest {
         val trigger = calculator.nextTriggerMillis(alarm, now)
         val expected = ZonedDateTime.of(startDate, LocalTime.of(7, 0), zoneId)
             .toInstant().toEpochMilli()
+        assertEquals(expected, trigger)
+    }
+
+    @Test
+    fun oneTimeMinuteIntervalRepeatsFromStartTime() {
+        val now = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(10, 10),
+            zoneId
+        )
+        val alarm = AlarmEntity(
+            hour = 10,
+            minute = 0,
+            enabled = true,
+            label = "",
+            daysOfWeekMask = 0,
+            repeatIntervalWeeks = 30,
+            repeatIntervalUnit = RepeatIntervalUnit.MINUTES,
+            startDateEpochDay = LocalDate.of(2026, 2, 9).toEpochDay(),
+            calendarEventId = null,
+            calendarEventStartUtcMillis = null,
+            toneUri = null,
+            createdAtUtcMillis = 0
+        )
+
+        val trigger = calculator.nextTriggerMillis(alarm, now)
+        val expected = ZonedDateTime.of(
+            LocalDate.of(2026, 2, 9),
+            LocalTime.of(10, 30),
+            zoneId
+        ).toInstant().toEpochMilli()
         assertEquals(expected, trigger)
     }
 }
