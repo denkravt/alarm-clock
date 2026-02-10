@@ -46,7 +46,7 @@ class RingingActivity : ComponentActivity() {
                         Button(
                             modifier = Modifier.padding(top = 24.dp),
                             onClick = {
-                                startService(AlarmRingingService.createDismissIntent(this, alarmId))
+                                startService(AlarmRingingService.createDismissIntent(this@RingingActivity, alarmId))
                                 finish()
                             }
                         ) {

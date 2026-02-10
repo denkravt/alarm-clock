@@ -50,16 +50,6 @@ fun AlarmEditScreen(
     var showPicker by remember { mutableStateOf(false) }
 
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val timePickerState = rememberTimePickerState(
-        initialHour = state.hour,
-        initialMinute = state.minute,
-        is24Hour = is24
-    )
-
-    androidx.compose.runtime.LaunchedEffect(state.hour, state.minute) {
-        timePickerState.hour = state.hour
-        timePickerState.minute = state.minute
-    }
 
     Scaffold(
         topBar = {
@@ -139,6 +129,11 @@ fun AlarmEditScreen(
     }
 
     if (showPicker) {
+        val timePickerState = rememberTimePickerState(
+            initialHour = state.hour,
+            initialMinute = state.minute,
+            is24Hour = is24
+        )
         AlertDialog(
             onDismissRequest = { showPicker = false },
             confirmButton = {
