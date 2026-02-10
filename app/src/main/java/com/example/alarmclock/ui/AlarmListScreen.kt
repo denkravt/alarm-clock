@@ -183,7 +183,8 @@ private fun AlarmListItem(
     val timeText = AlarmUiFormatter.formatTime(context, alarm.hour, alarm.minute)
     val daysText = AlarmUiFormatter.formatDays(
         alarm.daysOfWeekMask,
-        alarm.repeatIntervalWeeks == 2,
+        alarm.repeatIntervalUnit,
+        alarm.repeatIntervalWeeks,
         alarm.startDateEpochDay
     )
     ListItem(

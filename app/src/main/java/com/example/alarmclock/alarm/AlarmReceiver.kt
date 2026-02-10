@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.example.alarmclock.AlarmClockApp
+import com.example.alarmclock.data.RepeatIntervalUnit
 import com.example.alarmclock.logging.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,8 @@ class AlarmReceiver : BroadcastReceiver() {
 
             AlarmRingingService.start(context, alarm)
 
-            val shouldDisable = alarm.calendarEventId != null || alarm.daysOfWeekMask == 0
+            val shouldDisable = alarm.daysOfWeekMask == 0 &&
+                alarm.repeatIntervalUnit == RepeatIntervalUnit.NONE
             if (shouldDisable) {
                 repository.setEnabled(alarmId, false)
                 scheduler.cancel(alarmId)

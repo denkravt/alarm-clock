@@ -9,6 +9,7 @@ import com.example.alarmclock.data.AlarmEntity
 import com.example.alarmclock.data.AlarmRepository
 import com.example.alarmclock.data.CalendarEvent
 import com.example.alarmclock.data.CalendarRepository
+import com.example.alarmclock.data.RepeatIntervalUnit
 import com.example.alarmclock.data.TimeProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +54,7 @@ class CalendarEventPickerViewModel(
                 label = event.title.ifBlank { "Calendar event" },
                 daysOfWeekMask = 0,
                 repeatIntervalWeeks = 1,
+                repeatIntervalUnit = RepeatIntervalUnit.NONE,
                 startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
                 calendarEventId = event.id,
                 calendarEventStartUtcMillis = event.startUtcMillis,
