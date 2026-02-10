@@ -53,7 +53,7 @@ class CalendarEventPickerViewModel(
                 label = event.title.ifBlank { "Calendar event" },
                 daysOfWeekMask = 0,
                 repeatIntervalWeeks = 1,
-                startDateEpochDay = null,
+                startDateEpochDay = localDateTime.toLocalDate().toEpochDay(),
                 calendarEventId = event.id,
                 calendarEventStartUtcMillis = event.startUtcMillis,
                 createdAtUtcMillis = now.toInstant().toEpochMilli()

@@ -92,6 +92,15 @@ fun AlarmEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            val startDateEpochDay = state.startDateEpochDay
+            if (state.selectedDays.isEmpty() && startDateEpochDay != null) {
+                val eventDateLabel = LocalDate.ofEpochDay(startDateEpochDay)
+                    .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(text = "Date", style = MaterialTheme.typography.titleLarge)
+                Text(text = eventDateLabel, style = MaterialTheme.typography.bodyLarge)
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(text = "Repeat", style = MaterialTheme.typography.titleLarge)

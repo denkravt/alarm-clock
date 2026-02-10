@@ -1,5 +1,6 @@
 package com.example.alarmclock.ui
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -36,12 +37,45 @@ fun AlarmNavGraph(container: AppContainer) {
                 onBack = { navController.popBackStack() }
             )
         }
+        composable(
+            route = "editEvent?eventId={eventId}&eventStartUtcMillis={eventStartUtcMillis}&eventTitle={eventTitle}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.LongType; defaultValue = 0L },
+                navArgument("eventStartUtcMillis") { type = NavType.LongType; defaultValue = 0L },
+                navArgument("eventTitle") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { entry ->
+            val eventId = entry.arguments?.getLong("eventId") ?: 0L
+            val eventStart = entry.arguments?.getLong("eventStartUtcMillis") ?: 0L
+            val eventTitle = entry.arguments?.getString("eventTitle").orEmpty()
+            val viewModel: AlarmEditViewModel = viewModel(
+                factory = AlarmEditViewModel.Factory(
+                    container = container,
+                    alarmId = 0L,
+                    calendarEventId = eventId.takeIf { it > 0 },
+                    calendarEventStartUtcMillis = eventStart.takeIf { it > 0 },
+                    calendarEventTitle = eventTitle
+                )
+            )
+            AlarmEditScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
         composable("calendar") {
             val viewModel: CalendarEventPickerViewModel =
                 viewModel(factory = CalendarEventPickerViewModel.Factory(container))
             CalendarEventPickerScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onEditEvent = { event ->
+                    val title = Uri.encode(event.title)
+                    navController.navigate(
+                        "editEvent?eventId=${event.id}" +
+                            "&eventStartUtcMillis=${event.startUtcMillis}" +
+                            "&eventTitle=$title"
+                    )
+                }
             )
         }
     }
