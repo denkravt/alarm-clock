@@ -3,6 +3,7 @@ package com.example.alarmclock.ui
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,14 +67,19 @@ fun AlarmListScreen(
                     IconButton(onClick = onAddCalendarAlarm) {
                         Icon(imageVector = Icons.Default.Event, contentDescription = "Calendar alarm")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent
+                )
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddAlarm) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add alarm")
             }
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -145,24 +155,35 @@ private fun PermissionCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Row(
+        val glassSurface = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+        val glassBorder = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .border(1.dp, glassBorder, RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = glassSurface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.titleLarge)
-                Text(text = message, style = MaterialTheme.typography.bodyLarge)
-            }
-            Text(
-                text = actionLabel,
-                color = MaterialTheme.colorScheme.primary,
+            Row(
                 modifier = Modifier
-                    .padding(start = 16.dp)
-                    .clickable { onAction() }
-            )
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = title, style = MaterialTheme.typography.titleLarge)
+                    Text(text = message, style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(
+                    text = actionLabel,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .clickable { onAction() }
+                )
+            }
         }
     }
 }
@@ -180,23 +201,32 @@ private fun AlarmListItem(
         alarm.repeatIntervalWeeks == 2,
         alarm.startDateEpochDay
     )
-    ListItem(
-        headlineContent = {
-            Text(text = timeText, style = MaterialTheme.typography.displayLarge)
-        },
-        supportingContent = {
-            val label = if (alarm.label.isBlank()) daysText else "${alarm.label} • $daysText"
-            Text(text = label)
-        },
-        trailingContent = {
-            Switch(checked = alarm.enabled, onCheckedChange = onToggle)
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    val glassSurface = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+    val glassBorder = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    Card(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable { onClick() }
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    )
+            .border(1.dp, glassBorder, RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = glassSurface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        ListItem(
+            headlineContent = {
+                Text(text = timeText, style = MaterialTheme.typography.displayLarge)
+            },
+            supportingContent = {
+                val label = if (alarm.label.isBlank()) daysText else "${alarm.label} • $daysText"
+                Text(text = label)
+            },
+            trailingContent = {
+                Switch(checked = alarm.enabled, onCheckedChange = onToggle)
+            },
+            colors = ListItemDefaults.colors(containerColor = glassSurface)
+        )
+    }
 }
 
 @Composable

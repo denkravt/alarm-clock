@@ -3,6 +3,7 @@ package com.example.alarmclock.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -76,7 +80,8 @@ fun CalendarEventPickerScreen(
                     }
                 }
             )
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -112,16 +117,23 @@ private fun CalendarEventRow(event: CalendarEvent, onSelect: () -> Unit) {
         .atZone(ZoneId.systemDefault())
     val timeText = if (event.allDay) "All day" else start.format(timeFormatter)
     val subtitle = "${event.calendarName} • ${start.format(dateFormatter)} • $timeText"
+    val glassSurface = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+    val glassBorder = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
 
-    Column(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable { onSelect() }
-            .padding(16.dp)
+            .border(1.dp, glassBorder, RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = glassSurface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Text(text = event.title.ifBlank { "Untitled event" }, style = MaterialTheme.typography.titleLarge)
-        Text(text = subtitle, style = MaterialTheme.typography.bodyLarge)
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = event.title.ifBlank { "Untitled event" }, style = MaterialTheme.typography.titleLarge)
+            Text(text = subtitle, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 
