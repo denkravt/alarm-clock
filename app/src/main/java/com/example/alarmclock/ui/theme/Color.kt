@@ -4,8 +4,8 @@ import androidx.compose.ui.graphics.Color
 
 val DarkBackground = Color(0xFF000000)
 val DarkSurface = Color(0xFF2A2B2E)
-val DarkPrimary = Color(0xFF8AB4F8)
-val DarkOnPrimary = Color(0xFF0F172A)
+val DarkPrimary = Color(0xFF1A73E8)
+val DarkOnPrimary = Color(0xFFFFFFFF)
 val DarkOnSurface = Color(0xFFE8EAED)
 val DarkSecondary = Color(0xFFBDCFEC)
 
