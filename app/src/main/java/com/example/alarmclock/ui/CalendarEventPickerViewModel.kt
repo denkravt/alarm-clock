@@ -8,6 +8,7 @@ import com.example.alarmclock.alarm.AlarmScheduler
 import com.example.alarmclock.data.AlarmEntity
 import com.example.alarmclock.data.AlarmRepository
 import com.example.alarmclock.data.CalendarEvent
+import com.example.alarmclock.data.CalendarInfo
 import com.example.alarmclock.data.CalendarRepository
 import com.example.alarmclock.data.RepeatIntervalUnit
 import com.example.alarmclock.data.TimeProvider
@@ -29,6 +30,12 @@ class CalendarEventPickerViewModel(
     private val _events = MutableStateFlow<List<CalendarEvent>>(emptyList())
     val events: StateFlow<List<CalendarEvent>> = _events.asStateFlow()
 
+    private val _calendars = MutableStateFlow<List<CalendarInfo>>(emptyList())
+    val calendars: StateFlow<List<CalendarInfo>> = _calendars.asStateFlow()
+
+    private val _selectedCalendarId = MutableStateFlow<Long?>(null)
+    val selectedCalendarId: StateFlow<Long?> = _selectedCalendarId.asStateFlow()
+
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
 
@@ -36,7 +43,33 @@ class CalendarEventPickerViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             _loading.value = true
             val now = timeProvider.now().toInstant().toEpochMilli()
-            _events.value = calendarRepository.getUpcomingEvents(now)
+            if (_calendars.value.isEmpty()) {
+                _calendars.value = calendarRepository.getCalendars()
+            }
+            val storedId = calendarRepository.getSelectedCalendarId()
+            if (_selectedCalendarId.value == null && storedId != null) {
+                _selectedCalendarId.value = storedId
+            }
+            val selectedId = _selectedCalendarId.value
+            val effectiveId = selectedId?.takeIf { id ->
+                _calendars.value.any { it.id == id }
+            }
+            if (effectiveId != selectedId) {
+                _selectedCalendarId.value = effectiveId
+                calendarRepository.setSelectedCalendarId(effectiveId)
+            }
+            _events.value = calendarRepository.getUpcomingEvents(now, calendarId = effectiveId)
+            _loading.value = false
+        }
+    }
+
+    fun selectCalendar(calendarId: Long?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _loading.value = true
+            _selectedCalendarId.value = calendarId
+            calendarRepository.setSelectedCalendarId(calendarId)
+            val now = timeProvider.now().toInstant().toEpochMilli()
+            _events.value = calendarRepository.getUpcomingEvents(now, calendarId = calendarId)
             _loading.value = false
         }
     }
