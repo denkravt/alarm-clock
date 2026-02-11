@@ -25,6 +25,23 @@ Production-quality alarm clock app built with Kotlin, Jetpack Compose, and Mater
 - `POST_NOTIFICATIONS` for full-screen alarm notifications (Android 13+).
 - `SCHEDULE_EXACT_ALARM` for on-time delivery (Android 12+).
 
+## Release signing
+1. Create a keystore (Android Studio > Build > Generate Signed Bundle/APK) and keep it safe.
+2. Create `keystore.properties` in the repo root (not committed):
+```
+storeFile=/absolute/path/to/justanalarm-release.jks
+storePassword=your_store_password
+keyAlias=justanalarm
+keyPassword=your_key_password
+```
+3. Update `versionCode` and `versionName` in `app/build.gradle.kts` for each release.
+
+## Release build
+Generate a Play Store bundle:
+```
+./gradlew bundleRelease
+```
+
 ## Testing
 The project includes JVM unit tests under `app/src/test`. Run:
 ```
