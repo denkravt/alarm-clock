@@ -12,10 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,6 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,10 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.alarmclock.data.CalendarEvent
+import com.example.alarmclock.data.CalendarInfo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -46,6 +55,8 @@ fun CalendarEventPickerScreen(
     onEditEvent: (CalendarEvent) -> Unit,
 ) {
     val events by viewModel.events.collectAsState()
+    val calendars by viewModel.calendars.collectAsState()
+    val selectedCalendarId by viewModel.selectedCalendarId.collectAsState()
     val loading by viewModel.loading.collectAsState()
     val localContext = LocalContext.current
 
@@ -94,18 +105,82 @@ fun CalendarEventPickerScreen(
                 CalendarPermissionState(onGrant = {
                     permissionLauncher.launch(Manifest.permission.READ_CALENDAR)
                 })
-            } else if (loading) {
-                LoadingState()
-            } else if (events.isEmpty()) {
-                EmptyCalendarState()
             } else {
-                LazyColumn(contentPadding = PaddingValues(16.dp)) {
-                    items(events) { event ->
-                        CalendarEventRow(event = event, onSelect = {
-                            onEditEvent(event)
-                        })
+                CalendarSelector(
+                    calendars = calendars,
+                    selectedCalendarId = selectedCalendarId,
+                    onCalendarSelected = { viewModel.selectCalendar(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                )
+                if (loading) {
+                    LoadingState(modifier = Modifier.weight(1f))
+                } else if (events.isEmpty()) {
+                    EmptyCalendarState(modifier = Modifier.weight(1f))
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        items(events) { event ->
+                            CalendarEventRow(event = event, onSelect = {
+                                onEditEvent(event)
+                            })
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CalendarSelector(
+    calendars: List<CalendarInfo>,
+    selectedCalendarId: Long?,
+    onCalendarSelected: (Long?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedName = calendars.firstOrNull { it.id == selectedCalendarId }?.name ?: "All calendars"
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded }
+    ) {
+        OutlinedTextField(
+            value = selectedName,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(text = "Calendar") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = modifier.menuAnchor()
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(text = "All calendars") },
+                onClick = {
+                    expanded = false
+                    onCalendarSelected(null)
+                },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+            )
+            calendars.forEach { calendar ->
+                DropdownMenuItem(
+                    text = { Text(text = calendar.name) },
+                    onClick = {
+                        expanded = false
+                        onCalendarSelected(calendar.id)
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                )
             }
         }
     }
@@ -115,8 +190,8 @@ fun CalendarEventPickerScreen(
 private fun CalendarEventRow(event: CalendarEvent, onSelect: () -> Unit) {
     val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
     val timeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
-    val start = Instant.ofEpochMilli(event.startUtcMillis)
-        .atZone(ZoneId.systemDefault())
+    val zone = if (event.allDay) ZoneOffset.UTC else ZoneId.systemDefault()
+    val start = Instant.ofEpochMilli(event.startUtcMillis).atZone(zone)
     val timeText = if (event.allDay) "All day" else start.format(timeFormatter)
     val subtitle = "${event.calendarName} • ${start.format(dateFormatter)} • $timeText"
 
@@ -156,9 +231,9 @@ private fun CalendarPermissionState(onGrant: () -> Unit) {
 }
 
 @Composable
-private fun LoadingState() {
+private fun LoadingState(modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -169,9 +244,9 @@ private fun LoadingState() {
 }
 
 @Composable
-private fun EmptyCalendarState() {
+private fun EmptyCalendarState(modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,

@@ -9,9 +9,11 @@ import com.example.alarmclock.data.TimeProvider
 
 class AppContainer(context: Context) {
     private val database = AlarmDatabase.create(context)
+    private val calendarPreferences =
+        context.getSharedPreferences("calendar_prefs", Context.MODE_PRIVATE)
     val timeProvider = TimeProvider()
 
     val alarmRepository = AlarmRepository(database.alarmDao())
-    val calendarRepository = CalendarRepository(context.contentResolver)
+    val calendarRepository = CalendarRepository(context.contentResolver, calendarPreferences)
     val alarmScheduler = AlarmScheduler(context, timeProvider)
 }
