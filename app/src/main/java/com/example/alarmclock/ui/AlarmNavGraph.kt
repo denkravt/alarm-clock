@@ -2,6 +2,8 @@ package com.example.alarmclock.ui
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,7 +23,8 @@ fun AlarmNavGraph(container: AppContainer) {
                 viewModel = viewModel,
                 onAddAlarm = { navController.navigate("edit/0") },
                 onEditAlarm = { alarmId -> navController.navigate("edit/$alarmId") },
-                onAddCalendarAlarm = { navController.navigate("calendar") }
+                onAddCalendarAlarm = { navController.navigate("calendar") },
+                onOpenSettings = { navController.navigate("settings") }
             )
         }
         composable(
@@ -76,6 +79,14 @@ fun AlarmNavGraph(container: AppContainer) {
                             "&eventTitle=$title"
                     )
                 }
+            )
+        }
+        composable("settings") {
+            val themeMode by container.settingsRepository.themeMode.collectAsState()
+            SettingsScreen(
+                themeMode = themeMode,
+                onThemeModeChange = { container.settingsRepository.setThemeMode(it) },
+                onBack = { navController.popBackStack() }
             )
         }
     }
