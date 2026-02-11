@@ -10,11 +10,11 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.example.alarmclock"
+    namespace = "com.justanalarm.clock"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.alarmclock"
+        applicationId = "com.justanalarm.clock"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

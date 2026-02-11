@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "867893154420",
+    "project_id": "just-an-alarm-9f7b5",
+    "storage_bucket": "just-an-alarm-9f7b5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:867893154420:android:26c5cb6a813e7b445e7721",
+        "android_client_info": {
+          "package_name": "com.justanalarm.clock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3wM3R0B0hXIxn509YynLlQ7xMjU2ccXg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

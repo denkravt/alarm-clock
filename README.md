@@ -14,7 +14,7 @@ Production-quality alarm clock app built with Kotlin, Jetpack Compose, and Mater
 1. Open the project in Android Studio (Giraffe+).
 2. Ensure Android SDK 34 is installed and `minSdk` is 24.
 3. Add a Firebase project:
-   - Create an Android app with applicationId `com.example.alarmclock`.
+   - Create an Android app with applicationId `com.justanalarm.clock`.
    - Download `google-services.json` and place it in `app/`.
    - Uncomment/enable Firebase plugins if you wish to enforce Crashlytics on build:
      - The build currently applies Firebase plugins only when `google-services.json` is present.
