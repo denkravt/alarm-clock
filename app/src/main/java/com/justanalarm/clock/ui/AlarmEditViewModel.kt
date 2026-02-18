@@ -15,12 +15,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
+import java.time.ZoneOffset
+
+private const val DEFAULT_SNOOZE_MINUTES = 10
 
 data class AlarmEditorState(
     val id: Long = 0,
     val hour: Int = 7,
     val minute: Int = 0,
     val label: String = "",
+    val snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
     val selectedDays: Set<DayOfWeek> = emptySet(),
     val repeatIntervalValue: Int = 1,
     val repeatIntervalUnit: String = RepeatIntervalUnit.NONE,
@@ -40,6 +44,7 @@ class AlarmEditViewModel(
     private val calendarEventId: Long?,
     private val calendarEventStartUtcMillis: Long?,
     private val calendarEventTitle: String,
+    private val calendarEventAllDay: Boolean,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AlarmEditorState())
     val state: StateFlow<AlarmEditorState> = _state.asStateFlow()
@@ -53,6 +58,7 @@ class AlarmEditViewModel(
                         hour = alarm.hour,
                         minute = alarm.minute,
                         label = alarm.label,
+                        snoozeMinutes = alarm.snoozeMinutes,
                         selectedDays = DayOfWeekMask.toSet(alarm.daysOfWeekMask),
                         repeatIntervalValue = alarm.repeatIntervalWeeks.coerceAtLeast(1),
                         repeatIntervalUnit = if (alarm.daysOfWeekMask == 0) {
@@ -70,8 +76,15 @@ class AlarmEditViewModel(
                 }
             }
         } else if (calendarEventStartUtcMillis != null) {
-            val localDateTime = java.time.Instant.ofEpochMilli(calendarEventStartUtcMillis)
-                .atZone(java.time.ZoneId.systemDefault())
+            val zoneId = java.time.ZoneId.systemDefault()
+            val localDateTime = if (calendarEventAllDay) {
+                val eventDate = java.time.Instant.ofEpochMilli(calendarEventStartUtcMillis)
+                    .atZone(ZoneOffset.UTC)
+                    .toLocalDate()
+                eventDate.atStartOfDay(zoneId)
+            } else {
+                java.time.Instant.ofEpochMilli(calendarEventStartUtcMillis).atZone(zoneId)
+            }
             _state.value = _state.value.copy(
                 hour = localDateTime.hour,
                 minute = localDateTime.minute,
@@ -92,6 +105,10 @@ class AlarmEditViewModel(
 
     fun updateLabel(label: String) {
         _state.value = _state.value.copy(label = label)
+    }
+
+    fun updateSnoozeMinutes(minutes: Int) {
+        _state.value = _state.value.copy(snoozeMinutes = minutes)
     }
 
     fun toggleDay(day: DayOfWeek) {
@@ -164,6 +181,7 @@ class AlarmEditViewModel(
                 calendarEventId = current.calendarEventId,
                 calendarEventStartUtcMillis = current.calendarEventStartUtcMillis,
                 toneUri = current.toneUri,
+                snoozeMinutes = current.snoozeMinutes.coerceAtLeast(1),
                 createdAtUtcMillis = createdAt
             )
 
@@ -199,6 +217,7 @@ class AlarmEditViewModel(
         private val calendarEventId: Long? = null,
         private val calendarEventStartUtcMillis: Long? = null,
         private val calendarEventTitle: String = "",
+        private val calendarEventAllDay: Boolean = false,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -209,8 +228,10 @@ class AlarmEditViewModel(
                 timeProvider = container.timeProvider,
                 calendarEventId = calendarEventId,
                 calendarEventStartUtcMillis = calendarEventStartUtcMillis,
-                calendarEventTitle = calendarEventTitle
+                calendarEventTitle = calendarEventTitle,
+                calendarEventAllDay = calendarEventAllDay
             ) as T
         }
     }
+
 }

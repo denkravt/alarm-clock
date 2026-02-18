@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 class CalendarEventPickerViewModel(
     private val repository: AlarmRepository,
@@ -77,9 +78,16 @@ class CalendarEventPickerViewModel(
     fun createAlarmForEvent(event: CalendarEvent, onCreated: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             val now = timeProvider.now()
-            if (event.startUtcMillis <= now.toInstant().toEpochMilli()) return@launch
-            val localDateTime = Instant.ofEpochMilli(event.startUtcMillis)
-                .atZone(ZoneId.systemDefault())
+            val zoneId = ZoneId.systemDefault()
+            val localDateTime = if (event.allDay) {
+                val eventDate = Instant.ofEpochMilli(event.startUtcMillis)
+                    .atZone(ZoneOffset.UTC)
+                    .toLocalDate()
+                eventDate.atStartOfDay(zoneId)
+            } else {
+                Instant.ofEpochMilli(event.startUtcMillis).atZone(zoneId)
+            }
+            if (localDateTime.toInstant().toEpochMilli() <= now.toInstant().toEpochMilli()) return@launch
             val alarm = AlarmEntity(
                 hour = localDateTime.hour,
                 minute = localDateTime.minute,
@@ -92,6 +100,7 @@ class CalendarEventPickerViewModel(
                 calendarEventId = event.id,
                 calendarEventStartUtcMillis = event.startUtcMillis,
                 toneUri = null,
+                snoozeMinutes = 10,
                 createdAtUtcMillis = now.toInstant().toEpochMilli()
             )
             val alarmId = repository.upsert(alarm)

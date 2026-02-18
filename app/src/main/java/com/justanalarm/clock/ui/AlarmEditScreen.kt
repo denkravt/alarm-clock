@@ -147,6 +147,14 @@ fun AlarmEditScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(text = "Snooze", style = MaterialTheme.typography.titleLarge)
+            SnoozePresetSelector(
+                selectedMinutes = state.snoozeMinutes,
+                onSelect = viewModel::updateSnoozeMinutes
+            )
+
             val startDateEpochDay = state.startDateEpochDay
             if (state.selectedDays.isEmpty() && startDateEpochDay != null) {
                 val eventDateLabel = LocalDate.ofEpochDay(startDateEpochDay)
@@ -337,6 +345,25 @@ private fun RepeatIntervalSelector(
                 selected = selectedUnit == unit,
                 onClick = { onSelect(unit) },
                 label = { Text(text = label) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SnoozePresetSelector(
+    selectedMinutes: Int,
+    onSelect: (Int) -> Unit,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 8.dp)
+    ) {
+        items(listOf(5, 10, 15)) { minutes ->
+            FilterChip(
+                selected = selectedMinutes == minutes,
+                onClick = { onSelect(minutes) },
+                label = { Text(text = "$minutes min") }
             )
         }
     }
