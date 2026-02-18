@@ -36,6 +36,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -69,6 +70,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -103,6 +105,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = 99,
             calendarEventStartUtcMillis = calendarStart,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -132,6 +135,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -166,6 +170,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -198,6 +203,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 
@@ -226,6 +232,7 @@ class AlarmTimeCalculatorTest {
             calendarEventId = null,
             calendarEventStartUtcMillis = null,
             toneUri = null,
+            snoozeMinutes = 10,
             createdAtUtcMillis = 0
         )
 

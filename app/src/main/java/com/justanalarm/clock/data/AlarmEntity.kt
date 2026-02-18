@@ -1,5 +1,6 @@
 package com.justanalarm.clock.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -17,5 +18,6 @@ data class AlarmEntity(
     val calendarEventId: Long?,
     val calendarEventStartUtcMillis: Long?,
     val toneUri: String?,
+    @ColumnInfo(defaultValue = "10") val snoozeMinutes: Int,
     val createdAtUtcMillis: Long,
 )
